@@ -1,0 +1,18 @@
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+qt_add_executable(qt-slot-simulator
+    src/main.cpp
+    src/MainWindow.h
+    src/MainWindow.cpp
+)
+
+set_target_properties(qt-slot-simulator PROPERTIES
+    WIN32_EXECUTABLE ON
+    AUTOMOC ON
+)
+
+target_link_libraries(qt-slot-simulator
+    PRIVATE
+        Qt6::Widgets
+        qtss_core
+)

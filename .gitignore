@@ -1,0 +1,36 @@
+# Build
+/build/
+/build-*/
+cmake-build-*/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+Testing/
+cmake_install.cmake
+install_manifest.txt
+
+# Ninja
+.ninja_log
+.ninja_deps
+
+# Dependencies
+/_deps/
+
+# MSVC
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.dll
+*.exe
+*.exp
+
+# Qt
+*_autogen/
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# IDE
+.vscode/
