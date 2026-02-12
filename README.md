@@ -54,25 +54,17 @@ tests/     → Unit tests (Catch2)
 
 ## 🖼 Application Preview
 
-Create this folder structure in your repo:
-
-```
-docs/screenshots/
-```
-
-Then add your screenshots and reference them like this:
-
 ### Startup
 
-![Startup](docs/screenshots/start.png)
+![Startup](docs/screenshots/start.PNG)
 
 ### Gameplay
 
-![Gameplay](docs/screenshots/gameplay.png)
+![Gameplay](docs/screenshots/gameplay.PNG)
 
 ### Winning Spin
 
-![Win](docs/screenshots/win.png)
+![Win](docs/screenshots/win.PNG)
 
 ---
 
