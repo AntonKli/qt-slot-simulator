@@ -1,6 +1,6 @@
 # 🎰 qt-slot-simulator
 
-[![CI](https://github.com/YOUR_USERNAME/qt-slot-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonKli/qt-slot-simulator/actions/workflows/ci.yml)
+[![CI](https://github.com/AntonKli/qt-slot-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonKli/qt-slot-simulator/actions/workflows/ci.yml)
 
 A modular C++20 slot machine simulation built with a clean architecture approach and a Qt 6 GUI.
 
