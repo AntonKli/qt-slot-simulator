@@ -1,7 +1,6 @@
 #include "qtss/core/Reel.h"
 
-#include <numeric>
-#include <random>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -24,10 +23,25 @@ Reel::Reel(std::vector<WeightedSymbol> symbols)
         throw std::invalid_argument("Reel requires at least one weighted symbol");
     }
 
+    total_weight_ = 0;
+
     for (const auto& ws : weighted_symbols_) {
         if (ws.weight <= 0) {
             throw std::invalid_argument("WeightedSymbol weight must be > 0");
         }
+
+        if (total_weight_ > (std::numeric_limits<std::int64_t>::max() - ws.weight)) {
+            throw std::overflow_error("Total weight overflow");
+        }
+        total_weight_ += ws.weight;
+    }
+
+    // Rng currently provides only int bounds -> keep it safe.
+    if (total_weight_ <= 0) {
+        throw std::invalid_argument("Total weight must be > 0");
+    }
+    if (total_weight_ > std::numeric_limits<int>::max()) {
+        throw std::overflow_error("Total weight too large for Rng::uniform_int");
     }
 }
 
@@ -39,16 +53,19 @@ Symbol Reel::spin(Rng& rng) const
         return symbols_[static_cast<std::size_t>(idx)];
     }
 
-    // Weighted sampling (deterministic for a given RNG seed)
-    std::vector<double> weights;
-    weights.reserve(weighted_symbols_.size());
+    // Weighted sampling (deterministic): pick in [1, total_weight_] and walk cumulative weights.
+    const int pick = rng.uniform_int(1, static_cast<int>(total_weight_));
+
+    std::int64_t acc = 0;
     for (const auto& ws : weighted_symbols_) {
-        weights.push_back(static_cast<double>(ws.weight));
+        acc += ws.weight;
+        if (pick <= acc) {
+            return ws.symbol;
+        }
     }
 
-    std::discrete_distribution<std::size_t> dist(weights.begin(), weights.end());
-    const std::size_t idx = dist(rng.engine());
-    return weighted_symbols_[idx].symbol;
+    // Should never happen, but keep a safe fallback.
+    return weighted_symbols_.back().symbol;
 }
 
 } 

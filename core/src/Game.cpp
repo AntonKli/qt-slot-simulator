@@ -1,3 +1,4 @@
+// core/src/Game.cpp
 #include "qtss/core/Game.h"
 
 #include <stdexcept>
@@ -72,6 +73,35 @@ Game::Game(std::uint32_t seed,
     }
 }
 
+Game::Game(std::uint32_t seed,
+           std::int64_t starting_balance,
+           std::int64_t bet,
+           std::vector<Symbol> reel1_symbols,
+           std::vector<Symbol> reel2_symbols,
+           std::vector<Symbol> reel3_symbols,
+           Paytable paytable,
+           WinRule win_rule)
+    : rng_(seed)
+    , balance_(starting_balance)
+    , bet_(bet)
+    , paytable_(std::move(paytable))
+    , win_rule_(win_rule)
+    , reel1_(std::move(reel1_symbols))
+    , reel2_(std::move(reel2_symbols))
+    , reel3_(std::move(reel3_symbols))
+{
+    if (starting_balance < 0) {
+        throw std::invalid_argument("starting_balance must be >= 0");
+    }
+    if (bet_ <= 0) {
+        throw std::invalid_argument("bet must be > 0");
+    }
+    // Reel ctor already validates non-empty, but keep a clear error message here too.
+    if (reel1_.symbols().empty() || reel2_.symbols().empty() || reel3_.symbols().empty()) {
+        throw std::invalid_argument("reel symbols must not be empty");
+    }
+}
+
 void Game::set_bet(std::int64_t bet)
 {
     if (bet <= 0) {
@@ -89,7 +119,6 @@ SpinResult Game::spin()
         return r;
     }
 
-    // Stats: count only actual paid spins
     ++total_spins_;
     total_bet_ += bet_;
 
@@ -98,13 +127,11 @@ SpinResult Game::spin()
     r.status = SpinStatus::Ok;
     r.symbols = { reel1_.spin(rng_), reel2_.spin(rng_), reel3_.spin(rng_) };
 
-    const auto pr = compute_payout(r.symbols);
-    r.payout = pr.payout;
-    r.win_kind = pr.win_kind;
+    r.win_kind = WinKind::None;
+    r.payout = compute_payout(r.symbols, r.win_kind);
 
     balance_ += r.payout;
 
-    // Stats
     total_payout_ += r.payout;
     if (r.payout > 0) {
         ++total_wins_;
@@ -113,20 +140,19 @@ SpinResult Game::spin()
     return r;
 }
 
-SpinResult Game::compute_payout(const std::array<Symbol, 3>& s) const noexcept
+std::int64_t Game::compute_payout(const std::array<Symbol, 3>& s, WinKind& out_kind) const noexcept
 {
-    SpinResult out{};
-    out.status = SpinStatus::Ok;
-    out.symbols = s;
-    out.payout = 0;
-    out.win_kind = WinKind::None;
+    out_kind = WinKind::None;
 
     // 3-of-a-kind
     if (s[0] == s[1] && s[1] == s[2]) {
         const auto mult = paytable_.multiplier(s[0]);
-        out.payout = bet_ * mult;
-        out.win_kind = (out.payout > 0) ? WinKind::ThreeOfKind : WinKind::None;
-        return out;
+        const auto payout = bet_ * mult;
+
+        if (payout > 0) {
+            out_kind = WinKind::ThreeOfKind;
+        }
+        return payout;
     }
 
     // Optional: 2-of-a-kind (exactly two equal)
@@ -147,13 +173,15 @@ SpinResult Game::compute_payout(const std::array<Symbol, 3>& s) const noexcept
 
         if (has_pair) {
             const auto mult = paytable_.multiplier(match);
-            // 2-of-kind pays half of the 3-of-kind payout (floor). Keeps it simple & stable.
-            out.payout = (bet_ * mult) / 2;
-            out.win_kind = (out.payout > 0) ? WinKind::TwoOfKind : WinKind::None;
+            const auto payout = (bet_ * mult) / 2; // floor
+            if (payout > 0) {
+                out_kind = WinKind::TwoOfKind;
+            }
+            return payout;
         }
     }
 
-    return out;
+    return 0;
 }
 
 } 

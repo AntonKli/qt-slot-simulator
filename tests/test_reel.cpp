@@ -1,5 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
-
+#include <vector>
 #include "qtss/core/Reel.h"
 #include "qtss/core/Rng.h"
 
@@ -26,8 +26,8 @@ TEST_CASE("Weighted reel is deterministic for same seed")
 
 TEST_CASE("Weighted reel rejects non-positive weights")
 {
-    REQUIRE_THROWS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, 0 }}));
-    REQUIRE_THROWS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, -1 }}));
+    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, 0 }}));
+    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, -1 }}));
 }
 
 TEST_CASE("Weighted reel roughly follows weights (sanity check)")

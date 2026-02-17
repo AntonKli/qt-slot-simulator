@@ -1,3 +1,4 @@
+// core/include/qtss/core/Game.h
 #pragma once
 
 #include <array>
@@ -38,31 +39,41 @@ struct SpinResult final {
 
 class Game final {
 public:
-    // Uses default_paytable(), WinRule::ThreeOfKindOnly
+    // Uses default_paytable(), WinRule::ThreeOfKindOnly, same symbols for all 3 reels
     Game(std::uint32_t seed,
          std::int64_t starting_balance,
          std::int64_t bet,
          std::vector<Symbol> reel_symbols);
 
-    // Uses default_paytable(), explicit win rule
+    // Uses default_paytable(), explicit win rule, same symbols for all 3 reels
     Game(std::uint32_t seed,
          std::int64_t starting_balance,
          std::int64_t bet,
          std::vector<Symbol> reel_symbols,
          WinRule win_rule);
 
-    // Dependency Injection: explicit paytable, WinRule::ThreeOfKindOnly
+    // Dependency Injection: explicit paytable, WinRule::ThreeOfKindOnly, same symbols for all 3 reels
     Game(std::uint32_t seed,
          std::int64_t starting_balance,
          std::int64_t bet,
          std::vector<Symbol> reel_symbols,
          Paytable paytable);
 
-    // Dependency Injection: explicit paytable + win rule
+    // Dependency Injection: explicit paytable + win rule, same symbols for all 3 reels
     Game(std::uint32_t seed,
          std::int64_t starting_balance,
          std::int64_t bet,
          std::vector<Symbol> reel_symbols,
+         Paytable paytable,
+         WinRule win_rule);
+
+    // NEW: per-reel symbols (test-friendly)
+    Game(std::uint32_t seed,
+         std::int64_t starting_balance,
+         std::int64_t bet,
+         std::vector<Symbol> reel1_symbols,
+         std::vector<Symbol> reel2_symbols,
+         std::vector<Symbol> reel3_symbols,
          Paytable paytable,
          WinRule win_rule);
 
@@ -88,7 +99,7 @@ public:
     }
 
 private:
-    [[nodiscard]] SpinResult compute_payout(const std::array<Symbol, 3>& s) const noexcept;
+    [[nodiscard]] std::int64_t compute_payout(const std::array<Symbol, 3>& s, WinKind& out_kind) const noexcept;
 
     Rng rng_;
     std::int64_t balance_;

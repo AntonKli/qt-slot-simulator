@@ -37,6 +37,8 @@ private:
     bool weighted_ = false;
     std::vector<Symbol> symbols_;
     std::vector<WeightedSymbol> weighted_symbols_;
+
+       std::int64_t total_weight_ = 0;
 };
 
 } 

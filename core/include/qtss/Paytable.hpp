@@ -7,21 +7,24 @@
 
 namespace qtss::core {
 
+struct SymbolHash {
+    std::size_t operator()(Symbol s) const noexcept {
+        return static_cast<std::size_t>(s);
+    }
+};
+
 class Paytable final {
 public:
     Paytable() = default;
 
-    // multiplier >= 0 (0 means no payout)
     void set(Symbol symbol, std::int64_t multiplier);
 
-    // returns 0 if symbol not in table
     [[nodiscard]] std::int64_t multiplier(Symbol symbol) const noexcept;
 
 private:
-    std::unordered_map<Symbol, std::int64_t> table_;
+    std::unordered_map<Symbol, std::int64_t, SymbolHash> table_;
 };
 
-// Factory for the standard slot configuration
 [[nodiscard]] Paytable default_paytable();
 
-} 
+}
