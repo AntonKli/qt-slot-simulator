@@ -16,3 +16,45 @@ target_link_libraries(qt-slot-simulator
         Qt6::Widgets
         qtss_core
 )
+
+# --- Deployment (Windows) ---
+option(QTSS_DEPLOY_ON_BUILD "Run windeployqt automatically after building qt-slot-simulator" OFF)
+
+if (WIN32)
+    # Derive Qt bin dir from Qt6::qmake (reliable with Qt installed via installer)
+    get_target_property(_qt6_qmake_exe Qt6::qmake IMPORTED_LOCATION)
+    if (NOT _qt6_qmake_exe)
+        message(FATAL_ERROR "Qt6::qmake not found. Cannot derive Qt bin directory for windeployqt.")
+    endif()
+
+    get_filename_component(_qt6_bin_dir "${_qt6_qmake_exe}" DIRECTORY)
+
+    find_program(WINDEPLOYQT_EXECUTABLE
+        NAMES windeployqt
+        HINTS "${_qt6_bin_dir}"
+        REQUIRED
+    )
+
+    add_custom_target(deploy
+        COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                "$<TARGET_FILE:qt-slot-simulator>"
+                --no-translations
+                --compiler-runtime
+        WORKING_DIRECTORY "$<TARGET_FILE_DIR:qt-slot-simulator>"
+        DEPENDS qt-slot-simulator
+        COMMENT "Deploying Qt runtime dependencies next to qt-slot-simulator.exe (windeployqt)"
+        VERBATIM
+    )
+
+    if (QTSS_DEPLOY_ON_BUILD)
+        add_custom_command(TARGET qt-slot-simulator POST_BUILD
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                    "$<TARGET_FILE:qt-slot-simulator>"
+                    --no-translations
+                    --compiler-runtime
+            WORKING_DIRECTORY "$<TARGET_FILE_DIR:qt-slot-simulator>"
+            COMMENT "Running windeployqt after build (QTSS_DEPLOY_ON_BUILD=ON)"
+            VERBATIM
+        )
+    endif()
+endif()

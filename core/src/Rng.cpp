@@ -14,4 +14,4 @@ int Rng::uniform_int(int min_inclusive, int max_inclusive)
     return dist(engine_);
 }
 
-} // namespace qtss::core
+} 

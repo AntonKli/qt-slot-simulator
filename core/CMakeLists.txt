@@ -17,7 +17,7 @@ target_compile_features(qtss_core
     PUBLIC cxx_std_20
 )
 
-# Optional aber sauber für größere Projekte:
+
 set_target_properties(qtss_core PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )

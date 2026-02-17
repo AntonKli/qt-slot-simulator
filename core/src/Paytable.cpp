@@ -1,4 +1,4 @@
-#include "qtss/core/Paytable.h"
+#include "qtss/Paytable.hpp"
 
 #include <stdexcept>
 
@@ -19,4 +19,14 @@ std::int64_t Paytable::multiplier(Symbol symbol) const noexcept
     return (it != table_.end()) ? it->second : 0;
 }
 
-} // namespace qtss::core
+Paytable default_paytable()
+{
+    Paytable pt;
+    pt.set(Symbol::Cherry, 2);
+    pt.set(Symbol::Lemon, 3);
+    pt.set(Symbol::Bell, 5);
+    pt.set(Symbol::Seven, 10);
+    return pt;
+}
+
+} 

@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "qtss/core/Paytable.h"
+#include "qtss/Paytable.hpp"
 #include "qtss/core/Reel.h"
 #include "qtss/core/Rng.h"
 #include "qtss/core/Symbols.h"
@@ -16,23 +16,59 @@ enum class SpinStatus {
     InsufficientFunds
 };
 
+enum class WinRule {
+    ThreeOfKindOnly,
+    TwoOrThreeOfKind
+};
+
+enum class WinKind {
+    None,
+    TwoOfKind,
+    ThreeOfKind
+};
+
 struct SpinResult final {
     SpinStatus status = SpinStatus::Ok;
     std::array<Symbol, 3> symbols{};
     std::int64_t payout = 0;
+    WinKind win_kind = WinKind::None;
 
     [[nodiscard]] bool is_win() const noexcept { return payout > 0; }
 };
 
 class Game final {
 public:
+    // Uses default_paytable(), WinRule::ThreeOfKindOnly
     Game(std::uint32_t seed,
          std::int64_t starting_balance,
          std::int64_t bet,
          std::vector<Symbol> reel_symbols);
 
+    // Uses default_paytable(), explicit win rule
+    Game(std::uint32_t seed,
+         std::int64_t starting_balance,
+         std::int64_t bet,
+         std::vector<Symbol> reel_symbols,
+         WinRule win_rule);
+
+    // Dependency Injection: explicit paytable, WinRule::ThreeOfKindOnly
+    Game(std::uint32_t seed,
+         std::int64_t starting_balance,
+         std::int64_t bet,
+         std::vector<Symbol> reel_symbols,
+         Paytable paytable);
+
+    // Dependency Injection: explicit paytable + win rule
+    Game(std::uint32_t seed,
+         std::int64_t starting_balance,
+         std::int64_t bet,
+         std::vector<Symbol> reel_symbols,
+         Paytable paytable,
+         WinRule win_rule);
+
     [[nodiscard]] std::int64_t balance() const noexcept { return balance_; }
     [[nodiscard]] std::int64_t bet() const noexcept { return bet_; }
+    [[nodiscard]] WinRule win_rule() const noexcept { return win_rule_; }
 
     void set_bet(std::int64_t bet);
     SpinResult spin();
@@ -52,13 +88,14 @@ public:
     }
 
 private:
-    [[nodiscard]] std::int64_t compute_payout(const std::array<Symbol, 3>& s) const noexcept;
+    [[nodiscard]] SpinResult compute_payout(const std::array<Symbol, 3>& s) const noexcept;
 
     Rng rng_;
     std::int64_t balance_;
     std::int64_t bet_;
 
     Paytable paytable_;
+    WinRule win_rule_ = WinRule::ThreeOfKindOnly;
 
     // --- Stats ---
     std::int64_t total_spins_ = 0;
@@ -71,4 +108,4 @@ private:
     Reel reel3_;
 };
 
-} // namespace qtss::core
+} 

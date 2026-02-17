@@ -25,9 +25,9 @@ constexpr std::string_view to_string(Symbol s) noexcept
     return "Unknown";
 }
 
-} // namespace qtss::core
+} 
 
-// 🔹 Hash-Spezialisierung für unordered_map
+
 namespace std {
 
 template<>

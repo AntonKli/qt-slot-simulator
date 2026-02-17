@@ -12,6 +12,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(qtss_core_tests
     test_game.cpp
+    test_reel.cpp
 )
 
 target_link_libraries(qtss_core_tests
