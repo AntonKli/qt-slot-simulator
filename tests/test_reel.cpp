@@ -1,11 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 #include <vector>
+#include <stdexcept>
 #include "qtss/core/Reel.h"
 #include "qtss/core/Rng.h"
 
 using namespace qtss::core;
 
-TEST_CASE("Weighted reel is deterministic for same seed")
+TEST_CASE("Weighted reel is deterministic for same seed", "[core]")
 {
     const std::vector<WeightedSymbol> ws{
         { Symbol::Cherry, 1 },
@@ -24,13 +25,14 @@ TEST_CASE("Weighted reel is deterministic for same seed")
     }
 }
 
-TEST_CASE("Weighted reel rejects non-positive weights")
+TEST_CASE("Weighted reel rejects non-positive weights", "[core]")
 {
-    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, 0 }}));
-    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, -1 }}));
+    // Korrektur: Den erwarteten Exception-Typ als zweites Argument hinzugefügt
+    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, 0 }}), std::invalid_argument);
+    REQUIRE_THROWS_AS(Reel(std::vector<WeightedSymbol>{{ Symbol::Cherry, -1 }}), std::invalid_argument);
 }
 
-TEST_CASE("Weighted reel roughly follows weights (sanity check)")
+TEST_CASE("Weighted reel roughly follows weights (sanity check)", "[core]")
 {
     // Keep this robust and non-flaky:
     // - strong skew (Seven dominates)
